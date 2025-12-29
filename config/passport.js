@@ -1,9 +1,10 @@
 const LocalStrategy = require('passport-local').Strategy;
 const bcrypt = require("bcryptjs");
 const User = require('../models/User');
+//const passport = require("passport");//
 
 module.exports = function(passport){
-    passport.use(new LocalStrategy(async(username, passport, done)=>{
+    passport.use(new LocalStrategy(async(username, password, done)=>{
         try {
             const user = await User.findOne({username});
             if(!user){

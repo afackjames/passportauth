@@ -26,9 +26,14 @@ mongoose.connect(dburi).then(()=>{
 app.use(session({
     secret:process.env.SECRET_KEY,
     resave:false,
-    saveUninitialized:false
+    saveUninitialized:false,
+    cookie:{
+        httpOnly:true,
+        maxAge:60*500 // 5 minutes
+    }
 }));
 
+require('./config/passport')(passport);
 app.use(passport.initialize());
 app.use(passport.session());
 

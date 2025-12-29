@@ -40,34 +40,35 @@ router.post('/register', async(req, res)=>{
   }
 });
 
-router.get("/login", async(req, res, next)=>{
-  try {
-    passport.authenticate("local", (err, user, callback)=>{
-    if(err){
+// login code
+router.post("/login", (req, res, next) => {
+  passport.authenticate("local", (err, user, info) => {
+    if (err) {
       return next(err);
     }
-    if(!user){
-      return res.status(401).json({message:callback.message});
+
+    if (!user) {
+      return res.status(401).json({
+        message: info?.message || "Login failed"
+      });
     }
 
-    // logging in
-    req.logIn(user, (err)=>{
-      if(err){
+    req.logIn(user, (err) => {
+      if (err) {
         return next(err);
       }
+
       return res.json({
-        message:"Logged in successfully",
-        user:{
-          id:user._id,
-          username:user.username
+        message: "Logged in successfully",
+        user: {
+          id: user._id,
+          username: user.username
         }
       });
     });
   })(req, res, next);
-  } catch (error) {
-    res.status(500).json({message:error.message});
-  }
 });
+
 
 // logout code
 router.get("/logout", async(req, res)=>{
@@ -78,5 +79,20 @@ router.get("/logout", async(req, res)=>{
   } catch (error) {
     res.status(500).json({Message:error.message});
   }
-})
+});
+
+/**
+ * PROTECTED ROUTE
+ */
+router.get("/profile", (req, res) => {
+  if (!req.isAuthenticated()) {
+    return res.status(401).json({ message: "Unauthorized" });
+  }
+
+  res.json({
+    message: "Profile data",
+    user: req.user
+  });
+});
+
 module.exports = router
